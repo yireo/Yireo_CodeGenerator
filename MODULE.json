@@ -5,10 +5,10 @@
     "phpcs_severity": "9",
     "phpstan_level": "5",
     "php_versions": [
-        "8.1",
         "8.2",
         "8.3",
-        "8.4"
+        "8.4",
+        "8.5"
     ],
     "skip_magento_versions": [],
     "skip_css_utils": false,
@@ -16,8 +16,8 @@
     "components": [],
     "config": [],
     "tests": {
-        "unit": 30,
-        "integration": 0,
-        "functional": 0
+        "unit": 95,
+        "integration": 14,
+        "functional": 4
     }
 }
