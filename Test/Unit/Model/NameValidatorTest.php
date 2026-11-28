@@ -135,6 +135,7 @@ final class NameValidatorTest extends TestCase
         $nameValidator = new NameValidator();
         $this->assertSame('Unit', $nameValidator->normalizeTestType('unit'));
         $this->assertSame('Integration', $nameValidator->normalizeTestType('Integration'));
+        $this->assertSame('Unit', $nameValidator->normalizeTestType('UNIT'));
     }
 
     /**

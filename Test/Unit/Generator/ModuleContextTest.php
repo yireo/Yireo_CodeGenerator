@@ -56,6 +56,30 @@ final class ModuleContextTest extends TestCase
         );
     }
 
+    public function testTestPathCanBeRequestedTwice(): void
+    {
+        $moduleContext = $this->createModuleContext('Yireo_Example', 'unit');
+        $moduleContext->writeTestFile('FooTest.php', '<?php // test');
+
+        $this->assertSame($moduleContext->getTestPath(), $moduleContext->getTestPath());
+        $this->assertFileExists($this->modulePath.'/Test/Unit/FooTest.php');
+    }
+
+    public function testGetPathRejectsUnregisteredModule(): void
+    {
+        $componentRegistrar = $this->createMock(ComponentRegistrar::class);
+        $componentRegistrar->method('getPath')->willReturn(null);
+        $moduleContext = new ModuleContext(
+            $componentRegistrar,
+            $this->createMock(WriteFactory::class),
+            new NameValidator(),
+            'Yireo_Example'
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $moduleContext->getPath();
+    }
+
     public function testWriteTestFile(): void
     {
         $this->createModuleContext('Yireo_Example', 'unit')->writeTestFile('Model/FooTest.php', '<?php // test');

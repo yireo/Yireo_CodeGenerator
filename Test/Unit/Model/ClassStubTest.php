@@ -81,6 +81,22 @@ final class ClassStubTest extends TestCase
         ];
     }
 
+    public function testReflection(): void
+    {
+        $classStub = new ClassStub(
+            $this->createMock(ComponentRegistrar::class),
+            $this->createMock(Filesystem::class),
+            new NameValidator(),
+            'Yireo_CodeGenerator',
+            NameValidator::class
+        );
+
+        $this->assertSame(NameValidator::class, $classStub->getReflection()->getName());
+        $methodNames = array_map(fn (\ReflectionMethod $method) => $method->getName(), $classStub->getClassMethods());
+        $this->assertContains('validateModuleName', $methodNames);
+        $this->assertContains('normalizeTestType', $methodNames);
+    }
+
     public function testGetContentsReadsFileInsideModule(): void
     {
         $reader = $this->createMock(ReadInterface::class);

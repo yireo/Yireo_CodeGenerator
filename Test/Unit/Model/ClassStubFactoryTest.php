@@ -33,6 +33,30 @@ final class ClassStubFactoryTest extends TestCase
         ];
     }
 
+    public function testCreatePassesArguments(): void
+    {
+        $classStub = $this->createClassStub('Yireo\\Example\\Model\\Foo');
+        $objectManager = $this->createMock(ObjectManagerInterface::class);
+        $objectManager->expects($this->once())
+            ->method('create')
+            ->with(ClassStub::class, [
+                'moduleName' => 'Yireo_Example',
+                'fullQualifiedClassName' => 'Yireo\\Example\\Model\\Foo',
+            ])
+            ->willReturn($classStub);
+
+        $factory = new ClassStubFactory($objectManager, new NameValidator());
+        $this->assertSame($classStub, $factory->create('Yireo_Example', 'Yireo\\Example\\Model\\Foo'));
+    }
+
+    public function testCreateTestDefaultsToIntegration(): void
+    {
+        $factory = new ClassStubFactory($this->createObjectManager(), new NameValidator());
+        $testStub = $factory->createTest($this->createClassStub('Yireo\\Example\\Model\\Foo'));
+
+        $this->assertSame('Yireo\\Example\\Test\\Integration\\Model\\FooTest', $testStub->getFullQualifiedClassName());
+    }
+
     public function testCreateTestRejectsUnknownType(): void
     {
         $factory = new ClassStubFactory($this->createObjectManager(), new NameValidator());

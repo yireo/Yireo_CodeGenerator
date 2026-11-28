@@ -22,6 +22,37 @@ final class GenerateCommandTest extends TestCase
         $this->assertSame(Command::SUCCESS, $result);
     }
 
+    public function testDefinition(): void
+    {
+        $command = $this->createCommand();
+        $definition = $command->getDefinition();
+
+        $this->assertSame('yireo:code:generate', $command->getName());
+        $this->assertTrue($definition->getArgument('moduleName')->isRequired());
+        $this->assertTrue($definition->getArgument('scenario')->isRequired());
+        $this->assertSame('integration', $definition->getOption('type')->getDefault());
+    }
+
+    public function testModulePathThatIsNoDirectory(): void
+    {
+        $componentRegistrar = $this->createMock(ComponentRegistrar::class);
+        $componentRegistrar->method('getPath')->willReturn(sys_get_temp_dir().'/yireo-code-generator-missing-'.uniqid());
+        $commandTester = new CommandTester($this->createCommand(AppState::MODE_DEVELOPER, $componentRegistrar));
+
+        $this->assertSame(Command::INVALID, $commandTester->execute(['moduleName' => 'Yireo_Example', 'scenario' => 'example']));
+        $this->assertStringContainsString('not registered', $commandTester->getDisplay());
+    }
+
+    public function testProductionModeIsCheckedBeforeInput(): void
+    {
+        $commandTester = $this->createCommandTester(AppState::MODE_PRODUCTION);
+        $result = $commandTester->execute(['moduleName' => '../../etc', 'scenario' => 'unknown']);
+
+        $this->assertSame(Command::FAILURE, $result);
+        $this->assertStringContainsString('production mode', $commandTester->getDisplay());
+        $this->assertStringNotContainsString('Invalid module name', $commandTester->getDisplay());
+    }
+
     public function testTypeOption(): void
     {
         $commandTester = $this->createCommandTester();
@@ -90,6 +121,13 @@ final class GenerateCommandTest extends TestCase
         $componentRegistrar = $this->createMock(ComponentRegistrar::class);
         $componentRegistrar->method('getPath')->willReturn($modulePath === null ? null : sys_get_temp_dir());
 
+        return new CommandTester($this->createCommand($mode, $componentRegistrar));
+    }
+
+    private function createCommand(
+        string $mode = AppState::MODE_DEVELOPER,
+        ?ComponentRegistrar $componentRegistrar = null
+    ): GenerateCommand {
         $appState = $this->createMock(AppState::class);
         $appState->method('getMode')->willReturn($mode);
 
@@ -97,11 +135,11 @@ final class GenerateCommandTest extends TestCase
             'example' => $this->createMock(ScenarioInterface::class),
         ]);
 
-        return new CommandTester(new GenerateCommand(
-            $componentRegistrar,
+        return new GenerateCommand(
+            $componentRegistrar ?? $this->createMock(ComponentRegistrar::class),
             $appState,
             new NameValidator(),
             $scenarioProvider
-        ));
+        );
     }
 }
