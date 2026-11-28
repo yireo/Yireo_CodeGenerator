@@ -1,0 +1,5 @@
+{
+  "paths": {
+    "@yireo-code-generator/*": ["lib/*"]
+  }
+}
